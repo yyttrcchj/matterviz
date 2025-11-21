@@ -38,7 +38,20 @@ export function export_canvas_as_png(
     if (resolution_multiplier <= 1.1 || !renderer) {
       // Direct capture at current resolution (if DPI is close to 72 or renderer not available)
       try {
+        // Temporarily set background color to white for export to avoid transparency issues
+        const originalBackground = renderer.getClearColor(new THREE.Color()).clone();
+        const originalClearAlpha = renderer.getClearAlpha();
+        renderer.setClearColor(0xffffff, 1); // White background with full opacity
+        
+        // Render once more to apply the background
+        if (scene && camera) {
+          renderer.render(scene, camera);
+        }
+        
         canvas.toBlob((blob) => {
+          // Restore original background settings
+          renderer.setClearColor(originalBackground, originalClearAlpha);
+          
           if (blob) {
             download(blob, filename, `image/png`)
           } else {
